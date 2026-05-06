@@ -1,41 +1,14 @@
 const express = require("express");
-const _ = require("lodash");
+const morgan = require("morgan");
+require("dotenv").config();
+
+const userRoutes = require("./routes/user.routes");
 
 const app = express();
+
 app.use(express.json());
+app.use(morgan("dev"));
 
-// Vulnerable endpoint
-app.post("/merge", (req, res) => {
-    let defaultObj = {
-        role: "user",
-        permissions: []
-    };
+app.use("/api/users", userRoutes);
 
-    // ❌ Vulnerable: prototype pollution via lodash.merge
-    let merged = _.merge(defaultObj, req.body);
-
-    res.json({
-        status: "merged",
-        result: merged
-    });
-});
-
-// Safe endpoint (for comparison)
-app.post("/safe-merge", (req, res) => {
-    let defaultObj = {
-        role: "user",
-        permissions: []
-    };
-
-    // ✅ Safe approach
-    let merged = Object.assign({}, defaultObj, req.body);
-
-    res.json({
-        status: "safe",
-        result: merged
-    });
-});
-
-app.listen(3000, () => {
-    console.log("Server running on http://localhost:3000");
-});
+module.exports = app;
